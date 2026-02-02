@@ -1,45 +1,46 @@
-import React, { useReducer } from "react";
-import BookContext from "./BookContext";
-import { bookReducer, initialState } from "../reducers/bookReducer";
+import React, { useReducer, useCallback } from "react";
+import { BookContext } from "./BookContext";
+import {
+  bookReducer,
+  initialState,
+  BOOK_ACTIONS,
+} from "../reducers/bookReducer";
 
-// Create the provider component
-const BookProvider = ({ children }) => {
-  // useReducer hook manages state with our reducer
+export const BookProvider = ({ children }) => {
   const [state, dispatch] = useReducer(bookReducer, initialState);
 
-  // Action creators - functions that return action objects
-  const addBook = (title, author) => {
-    dispatch({
-      type: "ADD_BOOK",
-      payload: { title, author },
-    });
-  };
+  // Memoized actions to prevent unnecessary re-renders
+  const addBook = useCallback((bookData) => {
+    dispatch({ type: BOOK_ACTIONS.ADD_BOOK, payload: bookData });
+  }, []);
 
-  const removeBook = (id) => {
-    dispatch({
-      type: "REMOVE_BOOK",
-      payload: id,
-    });
-  };
+  const removeBook = useCallback((bookId) => {
+    dispatch({ type: BOOK_ACTIONS.REMOVE_BOOK, payload: bookId });
+  }, []);
 
-  const toggleFavorite = (id) => {
-    dispatch({
-      type: "TOGGLE_FAVORITE",
-      payload: id,
-    });
-  };
+  const toggleFavorite = useCallback((bookId) => {
+    dispatch({ type: BOOK_ACTIONS.TOGGLE_FAVORITE, payload: bookId });
+  }, []);
 
-  // Value object that will be available to all consumers
+  const loadBooks = useCallback((books) => {
+    dispatch({ type: BOOK_ACTIONS.LOAD_BOOKS, payload: books });
+  }, []);
+
+  // Calculate derived state (kept out of reducer)
+  const totalBooks = state.books.length;
+  const favoriteBooks = state.books.filter((book) => book.isFavorite).length;
+  const regularBooks = totalBooks - favoriteBooks;
+
   const value = {
     books: state.books,
+    totalBooks,
+    favoriteBooks,
+    regularBooks,
     addBook,
     removeBook,
     toggleFavorite,
-    totalBooks: state.books.length,
-    favoriteBooks: state.books.filter((book) => book.isFavorite).length,
+    loadBooks,
   };
 
   return <BookContext.Provider value={value}>{children}</BookContext.Provider>;
 };
-
-export default BookProvider;

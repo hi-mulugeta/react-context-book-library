@@ -1,37 +1,40 @@
+// In your App.js
 import React from "react";
-import BookProvider from "./context/BookProvider";
-import BookList from "./components/BookList";
-import BookForm from "./components/BookForm";
-import BookStats from "./components/BookStats";
-import "./App.css";
+import { BookProvider } from "./context/BookProvider";
+import { ThemeProvider } from "./context/ThemeProvider";
+import Layout from "./components/layout/Layout";
+import BookStats from "./components/books/BookStats";
+import BookForm from "./components/books/BookForm";
+import BookList from "./components/books/BookList";
 
 function App() {
   return (
-    // Wrap the entire app with BookProvider
-    // Now all child components can access the book context
-    <BookProvider>
-      <div className="App">
-        <header className="App-header">
-          <h1>📚 My Book Library</h1>
-          <p>Using React Context with Hooks</p>
-        </header>
+    <ThemeProvider>
+      <BookProvider>
+        <Layout>
+          <div className="space-y-12">
+            {/* Theme Demo Section */}
 
-        <main className="main-content">
-          <div className="left-panel">
-            <BookStats />
-            <BookForm />
+            {/* Stats Section */}
+            <section>
+              <BookStats />
+            </section>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Form Section */}
+              <section className="lg:col-span-1">
+                <BookForm />
+              </section>
+
+              {/* Book List Section */}
+              <section className="lg:col-span-2">
+                <BookList />
+              </section>
+            </div>
           </div>
-
-          <div className="right-panel">
-            <BookList />
-          </div>
-        </main>
-
-        <footer className="App-footer">
-          <p>Context makes state management easy across components!</p>
-        </footer>
-      </div>
-    </BookProvider>
+        </Layout>
+      </BookProvider>
+    </ThemeProvider>
   );
 }
 
